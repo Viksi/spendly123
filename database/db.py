@@ -103,3 +103,16 @@ def create_user(name, email, password):
             "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
             (name, email, password_hash),
         ).lastrowid
+
+
+def get_user_by_email(email):
+    """Return the user row for an email, or None.
+
+    The email is trimmed and lowercased to match create_user().
+    """
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, name, email, password_hash, created_at "
+            "FROM users WHERE email = ?",
+            (email.strip().lower(),),
+        ).fetchone()
