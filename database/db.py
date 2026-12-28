@@ -88,3 +88,18 @@ def seed_db():
             "VALUES (?, ?, ?, ?, ?)",
             rows,
         )
+
+
+def create_user(name, email, password):
+    """Insert a user and return the new id.
+
+    The email is trimmed and lowercased. Raises sqlite3.IntegrityError if it
+    is already registered.
+    """
+    email = email.strip().lower()
+    password_hash = generate_password_hash(password)
+    with closing(get_db()) as conn, conn:
+        return conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, password_hash),
+        ).lastrowid
